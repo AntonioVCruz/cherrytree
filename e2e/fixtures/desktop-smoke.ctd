@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cherrytree>
+  <bookmarks list=""/>
+  <node unique_id="1" master_id="0" name="Desktop Smoke Parent" prog_lang="custom-colors" tags="" readonly="0" nosearch_me="0" nosearch_ch="0" custom_icon_id="0" is_bold="0" foreground="" ts_creation="1700000000" ts_lastsave="1700000000">
+    <rich_text>Parent fixture body.</rich_text>
+    <node unique_id="2" master_id="0" name="Desktop Smoke Child" prog_lang="custom-colors" tags="" readonly="0" nosearch_me="0" nosearch_ch="0" custom_icon_id="0" is_bold="0" foreground="" ts_creation="1700000000" ts_lastsave="1700000000">
+      <rich_text>Child fixture body.</rich_text>
+    </node>
+  </node>
+</cherrytree>

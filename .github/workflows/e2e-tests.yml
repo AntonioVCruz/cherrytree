@@ -1,0 +1,121 @@
+name: Windows desktop E2E (opt-in)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Prepare a Windows package, or run the approved existing desktop profile'
+        required: true
+        default: package
+        type: choice
+        options:
+          - package
+          - existing-profile
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.config.outputs.ready }}
+    steps:
+      - name: Check opt-in configuration
+        id: config
+        env:
+          CI_TOKEN: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          CI_SUITE: ${{ vars.TESTRIGOR_SUITE_ID }}
+        run: |
+          if [ -n "$CI_TOKEN" ] && [ -n "$CI_SUITE" ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo 'E2E skipped: credentials/configuration absent. No testRigor run; this is not E2E proof.'
+            echo "GitHub Actions run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi
+
+  package:
+    needs: gate
+    if: inputs.mode == 'package'
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-gtkmm3 mingw-w64-ucrt-x86_64-gtksourceview4
+            mingw-w64-ucrt-x86_64-libxml++-5.0 mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-gspell mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-uchardet mingw-w64-ucrt-x86_64-fribidi
+            mingw-w64-ucrt-x86_64-fmt mingw-w64-ucrt-x86_64-spdlog
+            mingw-w64-ucrt-x86_64-webp-pixbuf-loader mingw-w64-ucrt-x86_64-gettext
+            p7zip git sed
+      - name: Build, package, install, probe and native checks
+        shell: msys2 {0}
+        run: bash e2e/ci-build.sh
+      - name: Retain candidate package and native diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-package-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build-e2e/cherrytree-windows-x64.zip
+            build-e2e/toolchain-packages.txt
+            build-e2e/Testing/Temporary/LastTest.log
+          retention-days: 3
+          if-no-files-found: ignore
+
+  desktop:
+    needs: gate
+    if: inputs.mode == 'existing-profile' && needs.gate.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    concurrency:
+      group: testrigor-suite-${{ vars.TESTRIGOR_SUITE_ID }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.15.0'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13.3'
+      - name: Offline security and evidence fixtures
+        run: python e2e/test_ci.py
+      - name: Install exact CLI
+        run: |
+          npm install --prefix e2e/.cli --no-audit --no-fund --ignore-scripts @testrigor/testrigor-cli@3.0.0
+          test "$(node --version)" = 'v22.15.0'
+          test "$(node -p "require('./e2e/.cli/node_modules/@testrigor/testrigor-cli/package.json').version")" = '3.0.0'
+          node e2e/.cli/node_modules/@testrigor/testrigor-cli/bin/run --version
+      - name: Execute the approved existing desktop profile
+        env:
+          TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+        run: python e2e/ci-run.py --output ci-evidence
+      - name: Retain minimal exact-run evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ci-evidence/manifest.json
+            ci-evidence/request.json
+            ci-evidence/receipt.json
+            ci-evidence/exit.json
+            ci-evidence/result.json
+            ci-evidence/junit.xml
+          retention-days: 3
+          if-no-files-found: ignore

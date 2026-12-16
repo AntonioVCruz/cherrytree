@@ -1,0 +1,29 @@
+press win+r
+type "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile"
+press enter
+check that page contains "Windows PowerShell" using OCR
+copy to clipboard value "$ErrorActionPreference='Stop'; $d=[Environment]::GetFolderPath('Desktop'); $p=@(Get-Item $d\Start-CherryTree.cmd,$d\*\Start-CherryTree.cmd,$d\*\*\Start-CherryTree.cmd -ErrorAction SilentlyContinue); $root=$p[0].Directory.FullName; $manifest=Get-Content (Join-Path $root 'build-manifest.json') -Raw | ConvertFrom-Json; $revisionOk=$manifest.revision -eq '40ed153a6dcf23b0f6947ac8e1f63ff68b12496f'; $exe=Join-Path $root 'ucrt64/bin/cherrytree.exe'; $fixture=Join-Path $root 'fixtures/desktop-smoke.ctd'; $exeOk=(Get-FileHash $exe).Hash -eq '7fffbd37b5369c2148955c0d204b912f177df184d9ca2cd1fb534be32b4291ae'; $fixtureOk=(Get-FileHash $fixture).Hash -eq '65bc80889bcaf74edf664b076192d30115994d3d91a233fffed5d1eaef666f19'; $work=Join-Path ([IO.Path]::GetTempPath()) ('cherrytree-phase4-'+[guid]::NewGuid().ToString('N')); if ($p.Count -ne 1 -or !$revisionOk -or !$exeOk -or !$fixtureOk -or (Test-Path -LiteralPath $work)) { throw 'Package identity or scratch state mismatch' }; New-Item -ItemType Directory -Path $work -ErrorAction Stop | Out-Null; $sourceFixture=$fixture; $fixture=Join-Path $work 'input.ctd'; Copy-Item -LiteralPath $sourceFixture -Destination $fixture -ErrorAction Stop; $out=Join-Path $work 'output.ctb'; Clear-Host; Write-Host ''; Write-Host ''; Write-Host ''; 'CherryTree ' + 'package verified'"
+press ctrl+v
+press enter
+check that page contains "CherryTree package verified" using OCR
+copy to clipboard value "$env:PATH=(Split-Path $exe)+';'+$env:SystemRoot+'\System32;'+$env:SystemRoot; $env:GSETTINGS_BACKEND='memory'; $cache=Join-Path $work 'loaders.cache'; if (Test-Path -LiteralPath $cache) { throw 'Unexpected existing cache' }; if (Test-Path -LiteralPath $cache) { throw 'Prior loader cache still present' }; Clear-Host; Write-Host ''; Write-Host ''; Write-Host ''; 'CherryTree prior ' + 'cache absent'"
+press ctrl+v
+press enter
+check that page contains "CherryTree prior cache absent" using OCR
+
+copy to clipboard value "$loaderRoot=Join-Path $root 'ucrt64/lib/gdk-pixbuf-2.0'; $loaders=@(Get-ChildItem -LiteralPath $loaderRoot -Recurse -File -Filter *.dll | Sort-Object FullName | ForEach-Object FullName); $query=Join-Path (Split-Path $exe) 'gdk-pixbuf-query-loaders.exe'; if (Test-Path -LiteralPath $cache) { throw 'Unexpected existing loader cache' }; $cacheLines=@(& $query @loaders); if ((Test-Path -LiteralPath $cache) -or $LASTEXITCODE -ne 0 -or !($cacheLines -like '*image/svg+xml*')) { throw 'SVG loader cache generation failed' }; [IO.File]::WriteAllLines($cache,[string[]]$cacheLines); if (!(Test-Path -LiteralPath $cache -PathType Leaf)) { throw 'SVG loader cache missing' }; $env:GDK_PIXBUF_MODULE_FILE=$cache; Clear-Host; Write-Host ''; Write-Host ''; Write-Host ''; 'CherryTree SVG ' + 'loader ready'"
+press ctrl+v
+press enter
+check that page contains "CherryTree SVG loader ready" using OCR
+
+copy to clipboard value "$waitForWindow={ for ($i=0; $i -lt 30 -and !$proc.HasExited -and ($proc.MainWindowHandle -eq [IntPtr]::Zero); $i++) { Start-Sleep 1; $proc.Refresh() } }; $q=[char]34; $dll='[DllImport('+$q+'user32.dll'+$q+')] public static extern bool '; $native=$dll+'ShowWindowAsync(IntPtr h,int n);'+$dll+'SetForegroundWindow(IntPtr h);'"
+press ctrl+v
+press enter
+type "Add-Type -Namespace CherryTreePhaseFour -Name Window -MemberDefinition $native -ErrorAction Stop"
+press enter
+copy to clipboard value "$makeProcess={ param($doc) $psi=New-Object Diagnostics.ProcessStartInfo; $psi.FileName=$exe; $psi.WorkingDirectory=$root; $psi.Arguments='--secondary_session '+[char]34+$doc+[char]34; $psi.UseShellExecute=$false; $psi }; $startDocument={ param($doc) $psi=& $makeProcess $doc; $psi.RedirectStandardOutput=$true; $psi.RedirectStandardError=$true; $script:proc=[Diagnostics.Process]::Start($psi) }; $readStartOutput={ $script:stdOut=$proc.StandardOutput.ReadToEndAsync(); $script:stdErr=$proc.StandardError.ReadToEndAsync() }; $showWindow={ if ($proc.HasExited) { Clear-Host; Write-Host ''; Write-Host ''; Write-Host ''; 'CherryTree exit '+('{0:X8}' -f $proc.ExitCode); $stdErr.Result; $stdOut.Result; throw 'CherryTree exited before rendering' } }; $requireWindow={ if ($proc.MainWindowHandle -eq [IntPtr]::Zero) { Clear-Host; Write-Host ''; Write-Host ''; Write-Host ''; 'CherryTree running without a window'; 'CherryTree session '+$proc.SessionId; 'PowerShell session '+(Get-Process -Id $PID).SessionId; throw 'Window not ready' } }; $focusWindow={ & $showWindow; & $requireWindow; [CherryTreePhaseFour.Window]::ShowWindowAsync($proc.MainWindowHandle,3); Start-Sleep 1; [CherryTreePhaseFour.Window]::SetForegroundWindow($proc.MainWindowHandle) }; Set-Clipboard $out; $Host.UI.RawUI.WindowTitle='CherryTree Phase Four Launcher'; & $startDocument $fixture; & $readStartOutput; & $waitForWindow; & $focusWindow"
+press ctrl+v
+press enter
+if page doesn't contain "Desktop Smoke Parent" using OCR then
+  press alt+tab
+end

@@ -1,0 +1,11 @@
+check that page contains "Desktop Smoke Parent" using OCR
+press ctrl+shift+g
+type "Desktop Smoke Child"
+press enter
+check that page contains "Child fixture body" using OCR
+check that page doesn't contain "MANGO" using OCR
+click "Child fixture body" using OCR only
+press ctrl+end
+press enter
+type "MANGO"
+check that page contains "MANGO" using OCR

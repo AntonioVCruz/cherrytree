@@ -1,0 +1,8 @@
+customSteps: |
+  desktop-open-isolated-fixture
+  desktop-edit-child
+  desktop-save-sqlite-and-close
+  desktop-reopen-and-check-child
+  desktop-clean-owned-files
+labels: [windows-desktop, phase4]
+testCaseUuid: "2026f066-cc63-4b8e-97a7-1c0ceafd90c4"

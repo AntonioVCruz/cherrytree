@@ -1,0 +1,22 @@
+press ctrl+shift+s
+check that page contains "Choose Storage Type" using OCR and stop test if fails
+click "Choose Storage Type" with offset "10,49" using OCR only
+press enter
+check that page contains "File name" using OCR and stop test if fails
+hold key control
+press a
+release key control
+press backspace
+press ctrl+v
+press enter
+check that page contains "Desktop Smoke Parent" using OCR and stop test if fails
+press alt+f4
+check that page doesn't contain "Child fixture body" using OCR
+if page doesn't contain "CherryTree Phase Four Launcher" using OCR then
+  press alt+tab
+end
+check that page contains "CherryTree Phase Four Launcher" using OCR
+copy to clipboard value "if (!(Test-Path -LiteralPath $out -PathType Leaf)) { throw 'Saved document missing' }; $file=[IO.File]::OpenRead($out); try { $bytes=New-Object byte[] 16; $count=$file.Read($bytes,0,16) } finally { $file.Dispose() }; if ($count -ne 16 -or [Text.Encoding]::ASCII.GetString($bytes,0,15) -ne 'SQLite format 3' -or $bytes[15] -ne 0) { throw 'Unexpected file signature' }; Clear-Host; Write-Host ''; Write-Host ''; Write-Host ''; 'CherryTree SQLite ' + 'output verified'"
+press ctrl+v
+press enter
+check that page contains "CherryTree SQLite output verified" using OCR and stop test if fails

@@ -1,0 +1,12 @@
+press alt+f4
+check that page doesn't contain "Child fixture body" using OCR
+if page doesn't contain "CherryTree Phase Four Launcher" using OCR then
+  press alt+tab
+end
+check that page contains "CherryTree Phase Four Launcher" using OCR
+copy to clipboard value "if (!$proc.HasExited) { throw 'Owned application still running' }; if ((Get-FileHash $sourceFixture).Hash -ne '65bc80889bcaf74edf664b076192d30115994d3d91a233fffed5d1eaef666f19') { throw 'Package fixture changed' }; Remove-Item -LiteralPath $out,$cache,$fixture -ErrorAction Stop; Remove-Item -LiteralPath $work -ErrorAction Stop; if ((Test-Path -LiteralPath $work)) { throw 'Cleanup failed' }; Clear-Host; Write-Host ''; Write-Host ''; Write-Host ''; 'CherryTree ' + 'scratch file absent'"
+press ctrl+v
+press enter
+check that page contains "CherryTree scratch file absent" using OCR
+type "exit"
+press enter

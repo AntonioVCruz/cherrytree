@@ -1,0 +1,32 @@
+customSteps: |
+  desktop-open-isolated-fixture
+  desktop-edit-child
+  press ctrl+shift+g
+  type "Desktop Smoke Child"
+  press enter
+  press shift+alt+r
+  click "Child fixture body" using OCR only
+  press ctrl+end
+  type "BLOCKED"
+  check that page doesn't contain "BLOCKED" using OCR
+  check that page contains "Child fixture body" using OCR
+  check that page contains "MANGO" using OCR
+  press ctrl+shift+g
+  type "Desktop Smoke Child"
+  press enter
+  press shift+alt+r
+  click "Child fixture body" using OCR only
+  press ctrl+end
+  press enter
+  type "ALLOWED"
+  check that page contains "ALLOWED" using OCR
+  desktop-save-sqlite-and-close
+  desktop-reopen-and-check-child
+  press ctrl+shift+g
+  type "Desktop Smoke Child"
+  press enter
+  check that page contains "ALLOWED" using OCR
+  check that page doesn't contain "BLOCKED" using OCR
+  desktop-clean-owned-files
+labels: [windows-desktop, phase4]
+testCaseUuid: "5445d001-c78c-4d38-8741-3d8fd5b0c83d"

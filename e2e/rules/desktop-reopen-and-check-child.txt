@@ -1,0 +1,17 @@
+copy to clipboard value "& $startDocument $out; & $readStartOutput; & $waitForWindow; & $focusWindow"
+press ctrl+v
+press enter
+if page doesn't contain "Desktop Smoke Parent" using OCR then
+  press alt+tab
+end
+check that page contains "Desktop Smoke Parent" using OCR
+press ctrl+shift+g
+type "Desktop Smoke Child"
+press enter
+check that page contains "Child fixture body" using OCR
+check that page contains "MANGO" using OCR
+press ctrl+shift+g
+type "Desktop Smoke Parent"
+press enter
+check that page contains "Parent fixture body" using OCR
+check that page doesn't contain "MANGO" using OCR

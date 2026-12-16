@@ -1,0 +1,13 @@
+customSteps: |
+  desktop-open-isolated-fixture
+  desktop-edit-child
+  press ctrl+z
+  check that page contains "Child fixture body" using OCR
+  check that page doesn't contain "MANGO" using OCR
+  press ctrl+y
+  check that page contains "MANGO" using OCR
+  desktop-save-sqlite-and-close
+  desktop-reopen-and-check-child
+  desktop-clean-owned-files
+labels: [windows-desktop, phase4]
+testCaseUuid: "8268b385-5c41-484c-ab31-2e954fb4eb46"
